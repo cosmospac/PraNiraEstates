@@ -16,6 +16,16 @@ STATUS_OPTIONS = [
     "On Hold",
 ]
 
+STATUS_COLORS = {
+    "Lead / Inquiry": "violet",
+    "Location Sent (Approx)": "orange",
+    "Visit Scheduled": "blue",
+    "Visited": "green",
+    "Negotiation": "rainbow",
+    "Closed": "green",
+    "On Hold": "gray",
+}
+
 DEFAULT_LISTINGS = [
     {
         "property_id": "5375",
@@ -58,6 +68,11 @@ DEFAULT_LISTINGS = [
         "clients": [],
     },
 ]
+
+
+def status_badge(status: str) -> str:
+    color = STATUS_COLORS.get(status, "gray")
+    return f":{color}-badge[{status}]"
 
 
 def load_data() -> list[dict]:
@@ -103,13 +118,110 @@ st.set_page_config(
     layout="wide",
 )
 
+# Beautiful luxury brand styling (Forest Green, Warm Ivory & Gold)
+st.markdown(
+    """
+    <style>
+        .stApp {
+            background: linear-gradient(180deg, #FBF8F1 0%, #F4EFE2 100%);
+            color: #1A2E26;
+        }
+        [data-testid="stSidebar"] {
+            background: #1B4332;
+            color: #FBF8F1;
+        }
+        [data-testid="stSidebar"] * {
+            color: #FBF8F1 !important;
+        }
+        .brand-banner {
+            background: linear-gradient(135deg, #1B4332 0%, #2D6A4F 65%, #1B4332 100%);
+            padding: 1.4rem 1.8rem;
+            border-radius: 16px;
+            border-bottom: 4px solid #C9A227;
+            margin-bottom: 1.2rem;
+            box-shadow: 0 6px 18px rgba(27, 67, 50, 0.16);
+        }
+        .brand-banner h1 {
+            color: #FFFFFF;
+            margin: 0;
+            font-size: 1.9rem;
+            letter-spacing: 0.4px;
+        }
+        .brand-banner p {
+            color: #E9D8A6;
+            margin: 0.35rem 0 0 0;
+            font-size: 0.98rem;
+        }
+        [data-testid="stMetric"] {
+            background-color: #FFFFFF;
+            border: 1px solid #E5DEC9;
+            border-top: 4px solid #C9A227;
+            padding: 0.9rem 1rem;
+            border-radius: 12px;
+            box-shadow: 0 3px 10px rgba(27, 67, 50, 0.06);
+        }
+        [data-testid="stMetricLabel"] {
+            color: #40594E !important;
+            font-weight: 600;
+        }
+        [data-testid="stMetricValue"] {
+            color: #1B4332 !important;
+        }
+        div[data-testid="stVerticalBlockBorderWrapper"] {
+            background-color: #FFFFFF;
+            border: 1px solid #E2D9C2;
+            border-left: 5px solid #2D6A4F;
+            border-radius: 14px;
+            padding: 0.6rem 0.9rem;
+            box-shadow: 0 4px 12px rgba(27, 67, 50, 0.05);
+        }
+        .stButton > button, .stLinkButton > a {
+            border-radius: 10px !important;
+            font-weight: 600 !important;
+        }
+        .stLinkButton > a {
+            background-color: #25D366 !important;
+            color: #FFFFFF !important;
+            border: none !important;
+        }
+        .stLinkButton > a:hover {
+            background-color: #1EBE57 !important;
+            color: #FFFFFF !important;
+        }
+        .stTabs [data-baseweb="tab-list"] {
+            gap: 8px;
+        }
+        .stTabs [data-baseweb="tab"] {
+            background-color: #EAE2CC;
+            border-radius: 10px 10px 0 0;
+            padding: 0.6rem 1.2rem;
+            color: #1B4332;
+            font-weight: 600;
+        }
+        .stTabs [aria-selected="true"] {
+            background-color: #1B4332 !important;
+            color: #FFFFFF !important;
+        }
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
+
 if "listings" not in st.session_state:
     st.session_state.listings = load_data()
 
 listings: list[dict] = st.session_state.listings
 
-st.title("PraNira Estates CRM")
-st.caption("Your Property. Our Priority.  •  Active Listings & Client Visit Tracker")
+# Branded Header Banner
+st.markdown(
+    """
+    <div class="brand-banner">
+        <h1>🏡 PraNira Estates CRM</h1>
+        <p>Your Property. Our Priority.  •  Active Listings &amp; Client Visit Tracker</p>
+    </div>
+    """,
+    unsafe_allow_html=True,
+)
 
 # Sidebar: Export JSON backup
 with st.sidebar:
@@ -131,9 +243,7 @@ with st.sidebar:
 
 # KPI Row
 total_listings = len(listings)
-all_assignments = [
-    (p, c) for p in listings for c in p.get("clients", [])
-]
+all_assignments = [(p, c) for p in listings for c in p.get("clients", [])]
 unique_clients = len({c["phone"].strip() for _, c in all_assignments if c.get("phone")})
 scheduled_visits = sum(1 for _, c in all_assignments if c["status"] == "Visit Scheduled")
 completed_visits = sum(1 for _, c in all_assignments if c["status"] == "Visited")
@@ -144,6 +254,7 @@ k2.metric("Active Clients", unique_clients)
 k3.metric("Visits Scheduled", scheduled_visits)
 k4.metric("Site Visited", completed_visits)
 
+st.write("")
 tab_listings, tab_clients = st.tabs(["Active Listings", "Active Clients"])
 
 # ==========================================
@@ -218,6 +329,7 @@ with tab_listings:
             top_l, top_r = st.columns([4, 1])
             with top_l:
                 st.subheader(f"ID: {prop['property_id']} — {prop['title']}")
+                st.markdown(f"**Status:** {status_badge(prop['status'])}")
                 st.write(
                     f"**Location:** {prop['location']}  |  "
                     f"**Price:** {prop['price'] or '—'}  |  "
@@ -248,7 +360,10 @@ with tab_listings:
             st.markdown(f"**Assigned Clients ({len(clients)})**")
             for c_idx, client in enumerate(clients):
                 cl1, cl2, cl3, cl4, cl5 = st.columns([2.2, 1.5, 1.5, 1.2, 1.2])
-                cl1.write(f"**{client['name']}**  \n{client['phone']}  \nVisit: {client.get('visit_date') or 'TBD'}")
+                cl1.markdown(
+                    f"**{client['name']}**  \n{client['phone']}  \n"
+                    f"Visit: {client.get('visit_date') or 'TBD'}  •  {status_badge(client['status'])}"
+                )
 
                 new_c_status = cl2.selectbox(
                     "Client Status",
@@ -334,9 +449,9 @@ with tab_clients:
                 st.subheader(f"{info['name']}  •  {info['phone']}")
                 for prop, client in info["properties"]:
                     r1, r2, r3, r4 = st.columns([3, 1.5, 1.5, 1.5])
-                    r1.write(
+                    r1.markdown(
                         f"**ID {prop['property_id']}:** {prop['title']} ({prop['location']})  \n"
-                        f"Status: `{client['status']}`  |  Visit Date: {client.get('visit_date') or 'TBD'}"
+                        f"{status_badge(client['status'])}  |  Visit Date: {client.get('visit_date') or 'TBD'}"
                     )
                     r2.write(client.get("note") or "—")
                     r3.link_button(
