@@ -121,10 +121,25 @@ st.set_page_config(
 # Beautiful luxury brand styling (Forest Green, Warm Ivory & Gold)
 st.markdown(
     """
-    <style>
+         <style>
         .stApp {
             background: linear-gradient(180deg, #FBF8F1 0%, #F4EFE2 100%);
             color: #1A2E26;
+        }
+        /* Force all labels and text to dark forest green */
+        label, .stMarkdown, .stText, p, span, h1, h2, h3 {
+            color: #1A2E26;
+        }
+        [data-testid="stWidgetLabel"] p {
+            color: #1B4332 !important;
+            font-weight: 600 !important;
+        }
+        /* Keep inputs & dropdowns crisp white with dark text */
+        .stTextInput input, .stTextArea textarea, .stSelectbox div[data-baseweb="select"] > div {
+            background-color: #FFFFFF !important;
+            color: #1A2E26 !important;
+            border: 1px solid #C9C0A7 !important;
+            border-radius: 10px !important;
         }
         [data-testid="stSidebar"] {
             background: #1B4332;
@@ -142,13 +157,13 @@ st.markdown(
             box-shadow: 0 6px 18px rgba(27, 67, 50, 0.16);
         }
         .brand-banner h1 {
-            color: #FFFFFF;
+            color: #FFFFFF !important;
             margin: 0;
             font-size: 1.9rem;
             letter-spacing: 0.4px;
         }
         .brand-banner p {
-            color: #E9D8A6;
+            color: #E9D8A6 !important;
             margin: 0.35rem 0 0 0;
             font-size: 0.98rem;
         }
@@ -192,17 +207,24 @@ st.markdown(
             gap: 8px;
         }
         .stTabs [data-baseweb="tab"] {
-            background-color: #EAE2CC;
+            background-color: #EAE2CC !important;
             border-radius: 10px 10px 0 0;
             padding: 0.6rem 1.2rem;
-            color: #1B4332;
+            color: #1B4332 !important;
             font-weight: 600;
+        }
+        .stTabs [data-baseweb="tab"] p {
+            color: #1B4332 !important;
         }
         .stTabs [aria-selected="true"] {
             background-color: #1B4332 !important;
             color: #FFFFFF !important;
         }
+        .stTabs [aria-selected="true"] p {
+            color: #FFFFFF !important;
+        }
     </style>
+
     """,
     unsafe_allow_html=True,
 )
