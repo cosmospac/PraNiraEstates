@@ -217,8 +217,7 @@ st.markdown(
     """
     <div class="brand-banner">
         <h1>🏡 PraNira Estates</h1>
-        <p>Your Property. Our Priority. 
-        •  Active Listings &amp; Client Visit Tracker</p>
+        <p>Your Property. Our Priority. \n •  Active Listings &amp; Client Visit Tracker</p>
     </div>
     """,
     unsafe_allow_html=True,
