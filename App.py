@@ -113,7 +113,7 @@ def wa_followup_msg(client_name: str, prop: dict) -> str:
 
 
 st.set_page_config(
-    page_title="PraNira Estates CRM",
+    page_title="PraNira Estates",
     page_icon="🏡",
     layout="wide",
 )
