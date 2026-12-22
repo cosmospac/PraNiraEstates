@@ -216,8 +216,9 @@ listings: list[dict] = st.session_state.listings
 st.markdown(
     """
     <div class="brand-banner">
-        <h1>🏡 PraNira Estates CRM</h1>
-        <p>Your Property. Our Priority.  •  Active Listings &amp; Client Visit Tracker</p>
+        <h1>🏡 PraNira Estates</h1>
+        <p>Your Property. Our Priority. 
+        •  Active Listings &amp; Client Visit Tracker</p>
     </div>
     """,
     unsafe_allow_html=True,
